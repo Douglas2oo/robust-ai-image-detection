@@ -1,0 +1,9 @@
+\section{Discussion and Limitations}
+\paragraph{Scope and causal evidence.}
+The tested CLIP system transfers best, but pretraining, preprocessing, training strategy, and seed counts differ. ResNet has only one seed and clean tests. The format audit and paired-feature analysis support a compression-related shortcut hypothesis; no matched-format/size retraining experiment isolates that mechanism. Semantic shift and shared real images also complicate generator comparisons, while external evaluation changes both generators and real-image sources.
+
+\paragraph{Uncertainty and confidence.}
+Shared cached views mean the three seeds cover initialization and training-order variation, not the full augmentation variability. DSP lacks reported standard deviations, and each external set contains only 2,000 images. Sub-point gains are descriptive. Validation calibration does not ensure reliable external probabilities. For SD1.4, C0's ECE rises from 1.6\% clean to 24.7\% under JPEG50. This confidence ECE uses 15 equal-width bins and a 0.5 class decision, whereas BA uses the validation-selected threshold. No subgroup fairness analysis is available. Source-dependent false positives and missed generators make detector confidence supporting evidence rather than proof of provenance.
+
+\paragraph{Reproducibility and future work.}
+Frozen manifests, CLIP aggregate metrics, ViT per-run metrics, and ResNet clean predictions/training records are available. DSP implementation and external manifests, condition-level exports, predictions, and checkpoints are absent from the checkout; those results here follow team summaries~\cite{team2026supplement}. Recovering them is necessary for full reproduction. The priority new experiment would match training compression and dimensions before retraining. Fixed-real-source comparisons, external calibration, and measured end-to-end latency would address further gaps.

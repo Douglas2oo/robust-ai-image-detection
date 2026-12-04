@@ -1,0 +1,10 @@
+\section{Introduction}
+Photorealistic image synthesis makes visual inspection an unreliable test of image origin. A practical detector should accept JPEG or PNG images and return a real/generated decision with confidence. Accuracy on the training generator is insufficient: unfamiliar synthesis methods, compression, resizing, and blur can alter detection cues without changing image origin.
+
+We ask how pretrained representations transfer across generators and whether reducing degradation sensitivity can preserve useful detection cues. We compare an ImageNet-pretrained ResNet-50 with frozen ViT-B/16 and CLIP ViT-L/14 linear probes. We then focus on CLIP, whose stronger transfer still leaves substantial misses on ADM and BigGAN and a sharp JPEG failure.
+
+Our training subset contains only JPEG real images and PNG SD1.4 images, with different dimensions. These label-correlated attributes suggest that the classifier may exploit cues that do not survive sharing, consistent with documented dataset biases~\cite{grommelt2024fake}. The observations support a compression-related shortcut hypothesis without isolating format from resolution or source.
+
+Our intervention, \emph{degradation-subspace projection} (DSP), estimates directions of feature change from clean/degraded validation-image pairs, removes selected components, and retrains the linear classifier. The JPEG-specific \method\ removes two of CLIP's 768 feature dimensions. It largely recovers JPEG robustness with a smaller clean-data cost than broad augmentation; removing more general degradation directions can discard useful detection information.
+
+Our contributions are a comparison of three complete detection systems, an analysis linking threshold failures to degradation-sensitive features, and an evaluation of targeted projection through ablations and independent external tests~\cite{team2026supplement}.

@@ -1,0 +1,9 @@
+\section{Related Work}
+\paragraph{Pretrained representations for detection.}
+ResNet~\cite{he2016deep} and ViT~\cite{dosovitskiy2021image} provide supervised features learned from collections such as ImageNet~\cite{deng2009imagenet}; CLIP uses image--text supervision~\cite{radford2021learning}. UniversalFakeDetect demonstrates transfer across generative models using a classifier on frozen CLIP features~\cite{ojha2023towards}. We compare this approach with a fine-tuned CNN and frozen supervised transformer. Their differing pretraining and preprocessing prevent an architecture-only interpretation.
+
+\paragraph{Generator shift and dataset bias.}
+GenImage evaluates multiple synthesis models and degraded images~\cite{zhu2023genimage}, providing our development and test data. Grommelt et al.~\cite{grommelt2024fake} identify compression and size biases that can inflate detection performance. We examine related cues through paired feature changes. Our smaller training subset and five-generator evaluation preclude direct numerical rankings against published detectors.
+
+\paragraph{Confidence under distribution shift.}
+Temperature scaling adjusts probability estimates using validation data~\cite{guo2017calibration}. A positive temperature preserves score ordering and cannot recover information lost under corruption. We report balanced accuracy and AUROC to distinguish threshold-dependent failure from poor separation that calibration alone cannot resolve.

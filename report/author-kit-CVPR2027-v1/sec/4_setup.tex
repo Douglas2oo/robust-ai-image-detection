@@ -1,0 +1,17 @@
+\section{Experimental Setup}
+\label{sec:setup}
+\paragraph{Data and splits.}
+The frozen GenImage manifests contain 28,400 training images, balanced between real images and SD1.4 outputs, from 100 selected semantic classes. Validation contains 4,000 balanced images. Each generator-specific test contains 1,000 generated images and the same 1,000 real images, sampled from the official validation partition. Test sampling spans available classes rather than being restricted to the 100 training classes. The held-out SD1.4 set tests the seen generator; SD1.5, Midjourney, ADM, and BigGAN constitute the unseen-generator evaluation. Consequently, the evaluation can include semantic shift as well as generator shift. Shared real images are not independent new samples across tests.
+
+\paragraph{Implementation and training.}
+CLIP and ViT resize the shorter side to 224 with bicubic interpolation, center-crop $224\times224$, and apply their pretrained normalization. ResNet uses torchvision's ImageNet1K V2 transform, resizing to 232 before a 224 center crop. The repository C0/C1 and ViT probes use AdamW, batch size 512, at most 400 epochs, and patience 20. The learning-rate grid is $\{10^{-3},3\!\times\!10^{-4},10^{-4}\}$ and weight decay is $\{0,10^{-4},10^{-2}\}$; clean validation cross-entropy selects the configuration. ResNet uses AdamW with learning rate and weight decay $10^{-4}$, batch size 32, cosine scheduling, at most 20 epochs, and patience 5. It uses no augmentation.
+
+\paragraph{Perturbations and metrics.}
+The eight conditions are clean, JPEG quality 90/70/50, downsampling by 0.5/0.25 followed by bilinear restoration, and PIL Gaussian blur with radius 0.5/1.0. Each condition is applied separately to the original RGB image before preprocessing, identically for both labels. We report
+\begin{equation}
+ \ba=\tfrac12\bigl(\mathrm{TPR}_{\mathrm{AI}}+\mathrm{TNR}_{\mathrm{real}}\bigr)
+\end{equation}
+and AUROC. Accuracy equals BA on these balanced sets. Unseen means macro-average the four unseen generators. The eight-condition mean weights clean and each degradation equally, so it describes this evaluation suite rather than an assumed deployment frequency.
+
+\paragraph{Runs and independent evaluation.}
+CLIP and ViT use seeds 0, 1, and 2; ResNet has one run, seed 0. DSP ablations report three-seed means in the supplementary presentation. LDM-200 and ProGAN each contain 2,000 balanced images at resolution 256. LDM-200 uses LAION real JPEGs and generated PNGs; ProGAN uses LSUN real images and both classes are PNG~\cite{ojha2023towards,yu2015lsun}. Models were fixed before the external evaluation, with no external retuning. The external summaries do not establish a seed count or supply uncertainty, so we report them as provided aggregates. Their worst score is the minimum of the eight aggregate condition scores, and may occur under different conditions for different models.

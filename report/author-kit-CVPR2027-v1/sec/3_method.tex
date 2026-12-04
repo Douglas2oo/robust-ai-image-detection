@@ -1,0 +1,42 @@
+\section{Method}
+\label{sec:method}
+\subsection{Detection Systems and Confidence}
+Let $y=0$ denote a real image and $y=1$ a generated image. For the frozen probes, an encoder produces $f(x)\in\R^{768}$ and a linear head computes
+\begin{equation}
+ s(x)=w^\top f(x)+b,\qquad p_{\mathrm{AI}}(x)=\sigma(s(x)/T).
+\end{equation}
+Here $\sigma$ is the sigmoid function. Binary cross-entropy trains $w$ and $b$. CLIP uses OpenAI ViT-L/14 projected image features without L2 normalization. The additional ViT-B/16 baseline uses ImageNet-pretrained features with its original classification head removed. ResNet-50 instead fine-tunes all layers and a binary head.
+
+For the repository baselines, each run fits a positive temperature $T$ by minimizing validation cross-entropy, then selects a probability threshold $\tau$ maximizing validation balanced accuracy; ties favor the threshold nearest 0.5. Both values remain fixed during testing. The inference interface outputs $p_{\mathrm{AI}}$, $1-p_{\mathrm{AI}}$, and the label determined by $p_{\mathrm{AI}}\geq\tau$.
+
+\subsection{Symmetric Degradation Augmentation}
+We call the CLIP probe without degradation augmentation C0, and its augmented counterpart C1. Both retain random horizontal flips with probability 0.5. C1 independently samples downsampling/restoration with probability 0.3 and scale in $[0.25,1]$, Gaussian blur with probability 0.3 and radius in $[0.1,1.5]$, and JPEG recompression with probability 0.5 and quality in $[50,100]$. Operations occur in that order, at original image resolution, before the encoder's preprocessing. Real and generated images receive the same augmentation distribution. Four fixed views per training image are cached, with one randomly selected each epoch, so the experiment uses a finite augmentation pool.
+
+\subsection{Diagnosing Degradation Directions}
+For a validation image $x_i$ and degradation $t$, define the paired feature change
+\begin{equation}
+ \delta_{i,t}=f(t(x_i))-f(x_i).
+ \label{eq:delta}
+\end{equation}
+The supplementary analysis~\cite{team2026supplement} extracts orthonormal directions $u_1,\ldots,u_d$ ranked by change energy, without labels. Labels are used afterward to measure the class separation of each coordinate. The diagnostic pools all seven test degradations on the 4,000 validation images. This pooled basis differs from the JPEG-only basis used by \method.
+
+For $U_k=[u_1,\ldots,u_k]$, the share of a linear head's weight energy in this subspace is
+\begin{equation}
+ \rho_k=\frac{\|U_k^\top w\|_2^2}{\|w\|_2^2}.
+ \label{eq:energy}
+\end{equation}
+A random orientation has expected share $k/d$. Large alignment indicates sensitivity to the measured degradation subspace.
+
+\subsection{JPEG Degradation-Subspace Projection}
+DSP removes the selected components before training a new linear head:
+\begin{equation}
+ P_k=I-U_kU_k^\top,\qquad \widetilde f(x)=P_k f(x).
+ \label{eq:projection}
+\end{equation}
+For \method, $U_k$ is estimated using JPEG qualities 90, 70, and 50 only. The reported search considers $k\in\{0,2,8,32\}$ together with learning rate and weight decay, using validation data. Comparisons also estimate bases from all seven degradations or only downsampling and blur.
+
+For a fixed projection and linear head, with no nonlinear normalization after projection,
+\begin{equation}
+ w^\top P_k f(x)+b=(P_kw)^\top f(x)+b.
+\end{equation}
+The projection can therefore be folded into the head weights without an additional inference operation. The supplementary materials omit the exact centering convention and decomposition implementation, limiting reproduction of the reported basis.
