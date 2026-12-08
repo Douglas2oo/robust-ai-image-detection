@@ -37,35 +37,46 @@ The supplementary scope is limited to the documented degradation-direction diagn
 
 ## Figure provenance
 
-The report uses the supplied JPEG-robustness and direction-evidence graphics without redrawing them. Additional copied assets are available for revision. Each pair below was checked to be byte-identical:
+Figures 2 and 3 were redrawn at the size they are printed, from the same data as the slide figures (`final_with_ext/summary.csv` and `clip_runs/clip_noaug_dsp/dsp_analysis.json`), with `fig/make_report_figs.py`. The earlier versions were slide graphics scaled down to about half size, so their text printed at roughly 5 pt; the redrawn text is 6 to 7 pt. Figure 2 keeps full text width but is shorter, Figure 3 now fits one column, and both use the report's names C0, C1 and DSP-JPEG. They are 600-dpi PNG files with the original file names, because the template's `.gitignore` excludes PDF files other than `main.pdf`.
+
+Figure 1, the DSP-JPEG pipeline, is drawn in TikZ (`fig/dsp_pipeline.tex`) and contains no data points. `preamble.tex` loads `tikz` for it.
 
 | Local report asset | Source |
 | --- | --- |
-| `fig/recall.png` | `report/slide_figures/fig2_real_vs_generated_recall_en.png` |
-| `fig/jpeg_robustness.png` | `report/slide_figures/fig3_jpeg_robustness_en.png` |
-| `fig/direction_evidence.png` | `report/slide_figures/fig4b_shortcut_direction_evidence_en.png` |
-| `fig/dsp_schematic.png` | `report/slide_figures/fig4a_degradation_schematic_en.png` |
+| `fig/recall.png` | `report/slide_figures/fig2_real_vs_generated_recall_en.png` (byte-identical, unused) |
+| `fig/jpeg_robustness.png` | redrawn by `fig/make_report_figs.py`; slide version `report/slide_figures/fig3_jpeg_robustness_en.png` |
+| `fig/direction_evidence.png` | redrawn by `fig/make_report_figs.py`; slide version `report/slide_figures/fig4b_shortcut_direction_evidence_en.png` |
+| `fig/dsp_schematic.png` | `report/slide_figures/fig4a_degradation_schematic_en.png` (byte-identical, unused) |
+| `fig/dsp_pipeline.tex` | TikZ diagram of Section 3.4 |
 
-`fig/recall.png` is not embedded because its labels would be too small in one column. Its values are rendered as an editable LaTeX table instead. `fig/dsp_schematic.png` is unused; its points are illustrative, not measured embeddings. The current PDF contains two figures and six tables.
+`fig/recall.png` is not embedded because its labels would be too small in one column. Its values are rendered as an editable LaTeX table instead. `fig/dsp_schematic.png` is unused; its points are illustrative, not measured embeddings.
 
 The supplied `fig7_literature_comparison_en.png` is excluded from the report. It mixes published results with this project's smaller subset and different training/preprocessing protocols, without establishing a matched evaluation. A ranked chart or an exact gap to the best paper could imply a controlled comparison that the available records do not support. Related work is instead discussed with citations.
 
-## Details to confirm before final submission
+## Resolved in this revision
 
-- Replace planned milestone dates with verified completion dates if required. The documented October 19–November 15, 2026 schedule is a plan; November 15 is an internal target, not an established course deadline.
-- Recover the DSP implementation/configuration and raw outputs. Document centering of paired differences, decomposition details, the validation objective for selecting the subspace dimension, any feature normalization after projection, and calibration/threshold handling. The current draft avoids specifying unsupported implementation details. Folding the fixed projection into a linear head assumes no nonlinear post-projection normalization.
-- Preserve the distinction between the all-seven-degradation diagnostic basis and the JPEG-only intervention basis.
-- Recover external manifests, exact source/sample identifiers, condition-level exports and prediction files. The local summary says LAION without a version; the upstream UniversalFakeDetect release acknowledges LAION-400M, but the local sample provenance is not independently established.
-- Confirm how many seeds enter the external aggregates and the precise aggregation order. The supplied external summaries do not establish that count. The current draft does not call them three-seed means or invent standard deviations, confidence intervals or statistical significance.
-- DSP ablations are described as three-seed means in the supplied presentation, but uncertainty is not supplied. Do not add inferred error bars.
-- Keep ResNet scoped to its one clean run. Do not claim all three architectures received the same eight-condition or external evaluation.
-- Keep the JPEG-shortcut explanation qualified. Matched compression-history and image-size retraining has not been supplied, so the evidence does not isolate a causal mechanism. Do not interpret sub-percentage-point external differences as reliable gains.
-- Validate any new numerical claims against their cited source. In particular, the unseen mean excludes SD1.4; five test pairs share the same 1,000 real images and contain 6,000 distinct images, not 10,000 independent images.
-- Review citation metadata, final course naming and any affiliation requested by the course. Do not invent campus, department, address or email information. No end-to-end latency result is currently available.
+- DSP method details are now stated from the implementation (`clip_detector/train_dsp.py`): uncentered second moment of paired differences, eigendecomposition, early stopping on clean validation cross-entropy, selection of k, learning rate and weight decay by validation cross-entropy averaged over the clean view and the family's degraded views, temperature and threshold fitted on clean validation images, projection folded into the head with no normalization.
+- The report now states that DSP-JPEG selection used JPEG 90/70/50 validation views, the same strengths as the JPEG test conditions.
+- DSP and external results are three-seed means from `final_with_ext/summary.csv`; seed standard deviations are given in captions and the discussion.
+- Added Table 5, clean precision, recall, F1 and ECE, because the course outcomes ask for precision and recall.
+- Added energy fractions from `dsp_analysis.json` and the validation-only comparison of direction families from `docs/dsp.md`.
+- The internal slide citation now points to the project repository. Grommelt et al. is cited as ECCV Workshops 2024, and CNNDetection is cited as the ProGAN source.
+- Added Table 4, BA under all eight test conditions for ViT-B/16, C0, C1 and DSP-JPEG, on SD1.4 and the unseen mean. ViT values come from `result/vit-B/16/full/results/summary.csv`, CLIP values from `final_with_ext/summary.csv`; rounding is half-up. ResNet has no perturbation results.
+- Added Figure 1, the DSP-JPEG pipeline, and redrew Figures 2 and 3 at print size (see Figure provenance).
+- Wording: removed the remaining audit-style phrases ("repository baselines", "not documented", the provenance note in the contributions caption, the subgroup-fairness sentence); the downsampling-plus-blur direction family is called D+B, matching "Down" in Table 4; the author block reads "MAIE5421/ARIN5201 Course Project, Group 11", following the proposal, without the "Technical Report Draft" line.
+- Related work has a new paragraph, Subspace projection, relating DSP to INLP (ACL 2020), LEACE (NeurIPS 2023), Effort (ICML 2025) and NS-Net (arXiv 2508.01248, 2025): DSP uses the same linear projection but targets processing history, estimates the subspace without labels from paired clean/degraded features, keeps the encoder frozen and removes only validation-selected directions. Bibliography metadata was checked against the ACL Anthology, NeurIPS and PMLR pages and arXiv. To keep spare space on page 6, two redundant sentences were shortened and Tables 7 and 8 use footnote size.
+- Tables 1 and 3 now fit one column, with the same values. Figure 2 is placed at the start of Section 5 so that it floats to the top of page 4, which keeps the floats from crowding page 5.
+
+## Still to do before final submission
+
+- Commit the DSP code, external manifests, evaluation scripts and `final_with_ext` results to the repository; the report now says they are released there.
+- Replace planned milestone dates with actual dates if required. Team contributions were updated separately.
+- Keep ResNet scoped to its one clean run, and keep the JPEG-shortcut explanation qualified: no matched-format/size retraining has been run.
+- Review citation metadata. No end-to-end latency result is available.
 
 ## Current draft
 
-The verified PDF has six body pages and one reference page, two figures, six tables, and ten bibliography entries. The official CVPR type size and margins are retained. The conclusion follows the team responsibilities and planned timeline.
+The PDF has six body pages and one reference page, three figures, eight tables, and fifteen bibliography entries. The official CVPR type size and margins are retained. The forced page breaks before the discussion and team sections were removed so the body fits six pages. Line breaks differ slightly between TeX installations, so the body keeps spare space on page 6: with TeX Live 2023 it still fits six pages after adding 14 blank lines to the introduction. After any edit, check that page 7 starts with References.
 
 ## Build and check
 

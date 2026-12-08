@@ -1,9 +1,12 @@
 \section{Related Work}
 \paragraph{Pretrained representations for detection.}
-ResNet~\cite{he2016deep} and ViT~\cite{dosovitskiy2021image} provide supervised features learned from collections such as ImageNet~\cite{deng2009imagenet}; CLIP uses image--text supervision~\cite{radford2021learning}. UniversalFakeDetect demonstrates transfer across generative models using a classifier on frozen CLIP features~\cite{ojha2023towards}. We compare this approach with a fine-tuned CNN and frozen supervised transformer. Their differing pretraining and preprocessing prevent an architecture-only interpretation.
+ResNet~\cite{he2016deep} and ViT~\cite{dosovitskiy2021image} provide supervised features learned from collections such as ImageNet~\cite{deng2009imagenet}; CLIP uses image--text supervision~\cite{radford2021learning}. UniversalFakeDetect demonstrates transfer across generative models using a classifier on frozen CLIP features~\cite{ojha2023towards}. We compare this approach with a fine-tuned CNN and frozen supervised transformer.
 
 \paragraph{Generator shift and dataset bias.}
 GenImage evaluates multiple synthesis models and degraded images~\cite{zhu2023genimage}, providing our development and test data. Grommelt et al.~\cite{grommelt2024fake} identify compression and size biases that can inflate detection performance. We examine related cues through paired feature changes. Our smaller training subset and five-generator evaluation preclude direct numerical rankings against published detectors.
+
+\paragraph{Subspace projection.}
+Linear concept erasure removes a subspace so that linear classifiers cannot recover a target attribute: INLP iterates null-space projections of attribute classifiers~\cite{ravfogel2020null}, and LEACE gives a minimal closed-form eraser~\cite{belrose2023leace}. Both need attribute labels. For AI-generated image detection, Effort adapts only the residual SVD components of a pretrained model~\cite{yan2025orthogonal}, and NS-Net projects CLIP features onto the null space of text-derived semantic directions~\cite{yan2025nsnet}. DSP instead targets processing history: it estimates the subspace without labels from paired clean and degraded features, keeps the encoder frozen, and removes only validation-selected directions.
 
 \paragraph{Confidence under distribution shift.}
 Temperature scaling adjusts probability estimates using validation data~\cite{guo2017calibration}. A positive temperature preserves score ordering and cannot recover information lost under corruption. We report balanced accuracy and AUROC to distinguish threshold-dependent failure from poor separation that calibration alone cannot resolve.

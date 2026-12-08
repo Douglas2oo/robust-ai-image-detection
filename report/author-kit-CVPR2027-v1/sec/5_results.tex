@@ -1,24 +1,33 @@
 \section{Results and Analysis}
 \label{sec:results}
-\begin{table*}[t]
+\begin{figure*}[t]
 \centering
-\caption{Clean GenImage evaluation. Entries are balanced accuracy / AUROC (\%). Unseen means average SD1.5, Midjourney, ADM, and BigGAN. ResNet uses seed 0; the frozen probes average three seeds. Values come from repository metrics. Differences reflect the complete training systems, including pretraining and preprocessing.}
+\includegraphics[width=\textwidth]{fig/jpeg_robustness.png}
+\caption{JPEG failure and recovery. Left: seen-generator BA. Middle: mean BA over four unseen generators. Right: C0's SD1.4 real accuracy and generated recall. C1 and \method\ restore much of the JPEG robustness, with different costs on clean images. Means over three seeds; seed standard deviations are at most 0.8 points for C1 and 0.2 points for \method.}
+\label{fig:jpeg}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Clean GenImage evaluation. Entries are balanced accuracy / AUROC (\%). Unseen means average SD1.5, Midjourney, ADM, and BigGAN. ResNet uses seed 0; the frozen probes average three seeds. Differences reflect the complete training systems, including pretraining and preprocessing.}
 \label{tab:clean}
-\small
-\begin{tabular}{lrrrr}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
 \toprule
-Test generator & ResNet-50 fine-tuned & ViT-B/16 frozen & CLIP C0 & CLIP C1\\
+ & ResNet-50 & ViT-B/16 & CLIP & CLIP\\
+Test generator & fine-tuned & frozen & C0 & C1\\
 \midrule
-SD1.4 (seen) & 99.1 / 99.9 & 79.1 / 87.0 & 95.6 / 99.2 & 93.7 / 98.6\\
-SD1.5 & 99.1 / 100.0 & 79.0 / 86.3 & 94.8 / 99.0 & 92.5 / 98.1\\
-Midjourney & 64.8 / 86.4 & 65.9 / 71.8 & 81.3 / 93.7 & 79.9 / 91.6\\
-ADM & 51.2 / 71.4 & 52.4 / 54.1 & 61.0 / 77.8 & 62.3 / 77.4\\
-BigGAN & 49.7 / 65.7 & 50.4 / 50.7 & 65.8 / 86.3 & 62.4 / 83.2\\
+SD1.4 (seen) & 99.1\,/\,99.9 & 79.1\,/\,87.0 & 95.6\,/\,99.2 & 93.7\,/\,98.6\\
+SD1.5 & 99.1\,/\,100.0 & 79.0\,/\,86.3 & 94.8\,/\,99.0 & 92.5\,/\,98.1\\
+Midjourney & 64.8\,/\,86.4 & 65.9\,/\,71.8 & 81.3\,/\,93.7 & 79.9\,/\,91.6\\
+ADM & 51.2\,/\,71.4 & 52.4\,/\,54.1 & 61.0\,/\,77.8 & 62.3\,/\,77.4\\
+BigGAN & 49.7\,/\,65.7 & 50.4\,/\,50.7 & 65.8\,/\,86.3 & 62.4\,/\,83.2\\
 \midrule
-Unseen mean & 66.2 / 80.9 & 61.9 / 65.7 & 75.7 / 89.2 & 74.3 / 87.6\\
+Unseen mean & 66.2\,/\,80.9 & 61.9\,/\,65.7 & 75.7\,/\,89.2 & 74.3\,/\,87.6\\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
 
 \subsection{Clean Transfer and Missed Generated Images}
 Table~\ref{tab:clean} shows that strong performance on SD1.4 need not transfer. ResNet reaches 99.1\% BA on both SD1.4 and SD1.5, but approximately chance performance on ADM and BigGAN. CLIP C0 has the strongest unseen mean among these systems: 75.7\%, versus 66.2\% for ResNet and 61.9\% for ViT. Its advantage is pronounced on Midjourney, ADM, and BigGAN. However, near-transfer from SD1.4 to SD1.5 is easier for all systems, so the unseen average should be read alongside individual generators.
@@ -27,7 +36,7 @@ The error decomposition in Table~\ref{tab:recall} identifies missed generated im
 
 \begin{table}[t]
 \centering
-\caption{Clean class-wise scores (\%). Real is accuracy on the shared real subset; other columns are generated-image recall. Rounded from the project metrics and error-analysis figure~\cite{team2026supplement}.}
+\caption{Clean class-wise scores (\%). Real is accuracy on the shared real subset; other columns are generated-image recall. Means over three seeds for ViT and CLIP; ResNet uses seed 0.}
 \label{tab:recall}
 \small
 \begin{tabular}{lrrrr}
@@ -46,57 +55,101 @@ Figure~\ref{fig:jpeg} shows a second failure even for the seen generator. JPEG50
 
 The training audit records only JPEG real images and PNG SD1.4 images. Real-image median dimensions are $500\times375$, while generated images are $512\times512$. These correlations, together with the asymmetric recall loss after recompression, motivate the degradation-direction analysis. They do not isolate compression history from image dimensions, semantic content, or source.
 
-\begin{figure*}[t]
+\begin{figure}[t]
 \centering
-\includegraphics[width=\textwidth]{fig/jpeg_robustness.png}
-\caption{JPEG failure and recovery. Left: seen-generator BA. Middle: mean BA over four unseen generators. Right: C0's SD1.4 real accuracy and generated recall. C1 and \method\ restore much of the JPEG robustness, with different costs on clean images. The DSP curve is supplied supplementary evidence~\cite{team2026supplement}.}
-\label{fig:jpeg}
-\end{figure*}
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{fig/direction_evidence.png}
-\caption{Paired-feature diagnostics on the 4,000 validation images, using a basis estimated from \emph{all seven} degradations. Left: label AUROC along individual directions. Right: classifier weight energy in their leading subspaces. This pooled diagnostic basis is distinct from \method's JPEG-only basis. Supplied team analysis~\cite{team2026supplement}.}
+\includegraphics[width=\columnwidth]{fig/direction_evidence.png}
+\caption{Paired-feature diagnostics on the 4,000 validation images, using a basis estimated from \emph{all seven} degradations. Left: label AUROC along individual directions. Right: classifier weight energy in their leading subspaces. This pooled diagnostic basis is distinct from \method's JPEG-only basis. Weight energies average the three seeds.}
 \label{fig:directions}
-\end{figure*}
+\end{figure}
 
 The pooled diagnostic supports the hypothesis that degradation-sensitive coordinates carry label-correlated information (Fig.~\ref{fig:directions}). Its first three directions individually achieve AUROC of 75.5\%, 77.5\%, and 77.8\%. C0 places 5.8\% of its weight energy in the leading two directions, compared with the random-orientation expectation $2/768=0.26\%$, about 22 times as much. C1 places only 0.09\% there. For eight directions, C0's share is 10.9\% against an expectation of about 1.0\%. Augmentation therefore reduces alignment with the leading nuisance directions, although the analysis does not establish that all such directions are expendable.
 
 \subsection{Projection Ablations and Trade-offs}
-The supplementary ablation in Table~\ref{tab:dsp} selects $k=8$ for all degradations, $k=2$ for JPEG, and $k=8$ for downsampling plus blur, consistently across three seeds. On top of C1, validation selects $k=0$, providing no additional projection benefit in this search.
+The ablation in Table~\ref{tab:dsp} selects $k=8$ for all degradations, $k=2$ for JPEG, and $k=8$ for downsampling plus blur, consistently across three seeds. On top of C1, validation selects $k=0$, providing no additional projection benefit in this search. The leading eight pooled directions hold only 39\% of the change energy, and the two JPEG directions 23\% of the JPEG change energy, yet the label-correlated part is concentrated in the leading directions. Validation alone also favors the JPEG-only family, with 97.8\% clean validation BA versus 96.8--97.2\% for the others.
 
-\method\ increases SD1.4 JPEG50 BA from 69.1\% to 93.5\%, recovering 24.4 points, while clean BA decreases by 0.6 points to 95.0\%. Its unseen clean mean is 76.4\%, and its unseen eight-condition mean is 71.8\%. The 0.7-point clean gain over C0 and 0.1-point condition-mean gain over C1 are small descriptive differences; the available summaries do not support claims of statistical significance. The clearer benefit is the large JPEG recovery with limited clean-data loss.
+\method\ increases SD1.4 JPEG50 BA from 69.1\% to 93.5\%, recovering 24.4 points, while clean BA decreases by 0.6 points to 95.0\%. Its unseen clean mean is 76.4\%, and its unseen eight-condition mean is 71.8\%. The 0.7-point clean gain over C0 and 0.1-point condition-mean gain over C1 are small descriptive differences. Seed standard deviations reflect only head training, not data sampling, so we do not claim significance for them. ADM and BigGAN AUROC rise more clearly, by 3.0 and 1.9 points. The clearer benefit is the large JPEG recovery with limited clean-data loss.
 
-\begin{table*}[t]
+\begin{table}[t]
 \centering
-\caption{DSP ablations from the supplementary experiments~\cite{team2026supplement}, means over three seeds (\%). All rows report BA except the explicitly labeled AUROC row. ``Unseen'' contains four generators. R+B denotes downsampling and blur. These variants change both the direction family and the validation-selected dimension.}
+\caption{DSP ablations, means over three seeds (\%). Columns give the direction family: all seven degradations, JPEG only (\method), or downsampling and blur (D+B). Seed standard deviations are at most 0.2 points for \method\ and 2.4 points for All. Rows report BA except the AUROC row; MJ is Midjourney.}
 \label{tab:dsp}
 \small
+\setlength{\tabcolsep}{3.4pt}
 \begin{tabular}{lrrrrr}
 \toprule
-Evaluation & C0 & C1 & DSP all & \method & DSP R+B\\
+ & & & \multicolumn{3}{c}{DSP directions}\\
+\cmidrule(lr){4-6}
+Evaluation & C0 & C1 & All & JPEG & D+B\\
 Selected $k$ & 0 & 0 & 8 & 2 & 8\\
 \midrule
 SD1.4 clean & 95.6 & 93.7 & 93.8 & 95.0 & 93.8\\
 Unseen clean mean & 75.7 & 74.3 & 71.5 & 76.4 & 74.3\\
-Midjourney / ADM / BigGAN clean mean & 69.4 & 68.2 & 64.6 & 70.6 & 68.4\\
+MJ / ADM / BigGAN clean & 69.4 & 68.2 & 64.6 & 70.6 & 68.4\\
 ADM clean AUROC & 77.8 & 77.4 & 68.4 & 80.8 & 67.6\\
 SD1.4 JPEG50 & 69.1 & 96.3 & 93.4 & 93.5 & 85.1\\
-Unseen eight-condition mean & 67.9 & 71.7 & 70.1 & 71.8 & 70.5\\
+Unseen 8-condition mean & 67.9 & 71.7 & 70.1 & 71.8 & 70.5\\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
 
-Broad projection is less effective. Removing all-degradation directions reduces unseen clean BA to 71.5\%, and removing resize/blur directions reduces ADM AUROC to 67.6\%, below C0's 77.8\%. Some directions sensitive to processing also contain useful detection cues. Since each family selects its own $k$, the ablation supports the tested JPEG-specific configuration rather than proving that direction type alone explains every difference.
+Broad projection is less effective. Removing all-degradation directions reduces unseen clean BA to 71.5\%, and removing downsampling/blur directions reduces ADM AUROC to 67.6\%, below C0's 77.8\%. Some directions sensitive to processing also contain useful detection cues. Since each family selects its own $k$, the ablation supports the tested JPEG-specific configuration rather than proving that direction type alone explains every difference.
 
-Augmentation is also selective in its benefits. C1 improves unseen JPEG50 BA from 59.6\% to 74.3\%, but its clean mean falls from 75.7\% to 74.3\%. Unseen downsampling-by-0.25 BA changes from 68.9\% to 67.9\%, and blur-radius-1.0 BA from 68.6\% to 68.3\%. Exposure to a family of corruptions therefore does not guarantee improvement under every strength or source.
-
-\subsection{Independent External Evaluation}
-The GenImage tests had been inspected during development. The supplementary external evaluation provides an additional check with models fixed beforehand. Table~\ref{tab:external} shows \method\ achieving the highest eight-condition mean and minimum condition score among the three CLIP variants on both datasets. Relative to C0, it improves the minimum score by 12.8 points on LDM-200 and 4.5 points on ProGAN, and improves the condition means by 4.3 and 3.8 points.
+Table~\ref{tab:robust} lists every condition. Augmentation is selective in its benefits. C1 improves unseen JPEG50 BA from 59.6\% to 74.3\%, but its clean mean falls from 75.7\% to 74.3\%, and it stays below C0 after downsampling by 0.25 and blur with radius 1.0. Exposure to a family of corruptions therefore does not guarantee improvement under every strength or source. On unseen generators, C1 leads under JPEG, while \method\ leads on clean images, downsampling by 0.25, and both blurs; after downsampling by 0.5 the two are within 0.1 points. ViT-B/16 loses at most 2.3 points on SD1.4 under JPEG, compared with 26.5 points for C0. This is consistent with C0 relying on compression-sensitive CLIP features, although ViT's accuracy remains low under every condition.
 
 \begin{table}[t]
 \centering
-\caption{External BA (\%), as supplied in the supplementary materials~\cite{team2026supplement}. Mean and worst aggregate the same eight conditions; worst is the minimum condition-level aggregate. Seed count and uncertainty are not specified in the external summaries.}
+\caption{BA (\%) under each test condition, means over three seeds. S is SD1.4 (seen); U is the mean over four unseen generators. Down gives the downsampling scale and Blur the radius. ResNet was evaluated on clean images only.}
+\label{tab:robust}
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+ & & & \multicolumn{3}{c}{JPEG} & \multicolumn{2}{c}{Down} & \multicolumn{2}{c}{Blur}\\
+\cmidrule(lr){4-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+System & & Clean & 90 & 70 & 50 & 0.5 & 0.25 & 0.5 & 1.0\\
+\midrule
+ViT-B/16 & S & 79.1 & 78.2 & 77.7 & 76.8 & 78.4 & 77.8 & 78.9 & 78.6\\
+ & U & 61.9 & 61.0 & 60.3 & 60.0 & 61.2 & 59.4 & 62.0 & 61.9\\
+\midrule
+CLIP C0 & S & 95.6 & 86.7 & 80.0 & 69.1 & 89.1 & 87.1 & 94.8 & 91.1\\
+ & U & 75.7 & 67.6 & 63.4 & 59.6 & 66.4 & 68.9 & 73.0 & 68.6\\
+\midrule
+CLIP C1 & S & 93.7 & 95.5 & 96.8 & 96.3 & 92.6 & 89.0 & 93.5 & 93.4\\
+ & U & 74.3 & 74.9 & 74.1 & 74.3 & 67.2 & 67.9 & 72.4 & 68.3\\
+\midrule
+\method & S & 95.0 & 93.0 & 93.9 & 93.5 & 89.9 & 89.6 & 94.5 & 91.8\\
+ & U & 76.4 & 73.0 & 72.1 & 72.1 & 67.1 & 70.4 & 74.3 & 69.1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:prf} adds precision, recall, F1, and expected calibration error (ECE). On unseen generators, precision stays at 87.5\% or higher, but recall is only 55--57\%, matching Table~\ref{tab:recall}, and ECE rises from about 2\% on SD1.4 to 17--19\%.
+
+\begin{table}[t]
+\centering
+\caption{Clean precision (P), recall (R), F1, and ECE (\%), means over three seeds. Recall is generated-image recall; ECE uses 15 equal-width bins.}
+\label{tab:prf}
+\small
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & \multicolumn{4}{c}{SD1.4 (seen)} & \multicolumn{4}{c}{Unseen mean}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+System & P & R & F1 & ECE & P & R & F1 & ECE\\
+\midrule
+C0 & 96.2 & 94.9 & 95.6 & 1.6 & 92.2 & 55.1 & 65.8 & 19.4\\
+C1 & 93.5 & 94.0 & 93.7 & 2.3 & 87.5 & 55.1 & 65.0 & 19.0\\
+\method & 95.6 & 94.4 & 95.0 & 1.7 & 91.7 & 57.1 & 67.8 & 17.3\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Independent External Evaluation}
+The GenImage tests had been inspected during development. The external evaluation provides an additional check with models fixed beforehand. Table~\ref{tab:external} shows \method\ achieving the highest eight-condition mean and minimum condition score among the three CLIP variants on both datasets. Relative to C0, it improves the minimum score by 12.8 points on LDM-200 and 4.5 points on ProGAN, and improves the condition means by 4.3 and 3.8 points.
+
+\begin{table}[t]
+\centering
+\caption{External BA (\%), means over three seeds. Mean and worst aggregate the same eight conditions; worst is the minimum condition-level mean. Seed standard deviations are at most 0.6, 1.1, and 0.4 points for C0, C1, and \method.}
 \label{tab:external}
 \small
 \begin{tabular}{llrrr}
