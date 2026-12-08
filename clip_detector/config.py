@@ -1,4 +1,7 @@
-"""CLIP 实验的配置读取、路径解析与随机种子
+"""CLIP 实验的配置读取、路径解析与随机种子。
+
+配置里的路径可以是：相对路径（以项目根目录为基准）、绝对路径，或带环境变量（如 $DATA）。
+每个路径也可以用同名命令行参数覆盖，例如 --data_root /project/mscaispod2026/group11。
 """
 
 from __future__ import annotations
@@ -49,6 +52,12 @@ def validate_config(config: Dict[str, Any]) -> None:
             rng = sec.get(range_key)
             if not isinstance(rng, list) or len(rng) != 2 or rng[0] > rng[1]:
                 raise ValueError(f"augmentation.{name}.{range_key} must be an ordered pair")
+    fa = config.get("format_alignment") or {}
+    if fa.get("enabled"):
+        if aug["enabled"]:
+            raise ValueError("format_alignment and augmentation are separate experiments; enable only one")
+        if not fa.get("quality_file"):
+            raise ValueError("format_alignment.quality_file is required")
     if int(config["features"].get("views_per_image", 0)) < 1:
         raise ValueError("features.views_per_image must be at least 1")
     tr = config["training"]
@@ -71,11 +80,13 @@ def load_config(path, overrides: Optional[Dict[str, str]] = None) -> Dict[str, A
 
 
 def train_mode(config: Dict[str, Any]) -> str:
+    if (config.get("format_alignment") or {}).get("enabled"):
+        return "train_align"
     return "train_aug" if config["augmentation"]["enabled"] else "train_clean"
 
 
 def train_cache_path(config: Dict[str, Any]) -> Path:
-    """训练特征缓存：无增强 -> train_clean.pt，有增强 -> train_aug.pt。"""
+    """训练特征缓存：无增强 -> train_clean.pt，有增强 -> train_aug.pt，格式对齐 -> train_align.pt。"""
     return Path(config["paths"]["cache_dir"]) / f"{train_mode(config)}.pt"
 
 
@@ -89,6 +100,24 @@ def degrade_config(config: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         p_blur=float(aug["gaussian_blur"]["probability"]), blur_range=tuple(aug["gaussian_blur"]["sigma_range"]),
         p_jpeg=float(aug["jpeg"]["probability"]), jpeg_range=tuple(int(q) for q in aug["jpeg"]["quality_range"]),
     )
+
+
+def align_pairs(config: Dict[str, Any], override=None):
+    """读取 scripts/estimate_jpeg_quality.py 输出的 (质量, 子采样) 列表；未启用格式对齐时返回 None。"""
+    fa = config.get("format_alignment") or {}
+    if not fa.get("enabled"):
+        return None, None
+    import json
+
+    path = resolve_path(override or fa["quality_file"])
+    if not path.is_file():
+        raise FileNotFoundError(f"JPEG quality file not found: {path}. Run scripts.estimate_jpeg_quality first.")
+    with path.open("r", encoding="utf-8") as fh:
+        info = json.load(fh)
+    pairs = [tuple(p) for p in info["pairs"]]
+    if not pairs:
+        raise ValueError(f"{path} contains no (quality, subsampling) pairs")
+    return pairs, dict(quality_file=str(path), n_pairs=len(pairs), summary=info.get("summary"))
 
 
 def set_seed(seed: int) -> None:
