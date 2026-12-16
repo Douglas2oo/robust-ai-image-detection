@@ -1,0 +1,25 @@
+% DSP-JPEG pipeline, drawn with TikZ. Included by sec/3_method.tex.
+\begin{tikzpicture}[
+  font=\scriptsize, >=Stealth, node distance=2.2mm,
+  box/.style={draw, rounded corners=1.2pt, align=center, inner sep=1.6pt,
+              minimum height=6.8mm, text width=15.4mm, line width=0.5pt},
+  enc/.style={box, draw=dspblue, fill=dspblue!10},
+  dsp/.style={box, draw=dspgreen, fill=dspgreen!10},
+  plain/.style={box, draw=black!55, fill=black!4},
+  lane/.style={font=\scriptsize\itshape, text=black!70, anchor=south west, inner sep=0pt},
+  arr/.style={->, line width=0.5pt, draw=black!70}]
+  % basis estimation, run once on validation images
+  \node[plain] (a1) {Validation $x_i$\\ JPEG 90/70/50};
+  \node[enc, right=of a1] (a2) {Frozen CLIP\\ clean, JPEG};
+  \node[dsp, right=of a2] (a3) {Feature changes\\ $\delta_{i,t}\to M$};
+  \node[dsp, right=of a3] (a4) {Top-$k$ eigen-\\vectors $U_k$};
+  % training and inference
+  \node[plain, below=5.4mm of a1] (b1) {Image $x$\\ (any source)};
+  \node[enc, right=of b1] (b2) {Frozen CLIP\\ $f(x)\in\R^{768}$};
+  \node[dsp, right=of b2] (b3) {Project out $U_k$\\ $P_kf(x)$};
+  \node[plain, right=of b3] (b4) {Linear head\\ $p_{\mathrm{AI}}\geq\tau$?};
+  \foreach \u/\v in {a1/a2,a2/a3,a3/a4,b1/b2,b2/b3,b3/b4} \draw[arr] (\u) -- (\v);
+  \draw[arr] (a4.south) -- ++(0,-2.4mm) -| (b3.north);
+  \node[lane] at ([yshift=0.8mm]a1.north west) {Estimated once on validation images, no labels};
+  \node[lane] at ([yshift=0.8mm]b1.north west) {Training and inference};
+\end{tikzpicture}

@@ -1,0 +1,38 @@
+\section{Team Responsibilities and Project Timeline}
+Table~\ref{tab:roles} summarizes the team's contributions. Table~\ref{tab:timeline} lists the planned milestones.
+
+\begin{table}[!ht]
+\centering
+\caption{Team member contributions.}
+\label{tab:roles}
+\footnotesize
+\begin{tabular}{@{}p{0.30\linewidth}p{0.64\linewidth}@{}}
+\toprule
+Member & Contribution\\
+\midrule
+MA Ruize & Data splits/audits, shared evaluation and SuperPOD setup; CLIP, degradation-direction/DSP and external experiments; oral presentation.\\
+SHEN Daliang & Project scaffold; CLIP encoder, caching and probe training; recovery workflow and tests; report writing.\\
+ZHAI Chengpeng & Joint ViT-B/16 training and evaluation with ZHAN Hanhui.\\
+ZHAN Hanhui & Joint ViT-B/16 work; experiment code, three-seed logs, predictions and clean/degradation results.\\
+ZHANG Sijie & Joint ResNet-50 work; implementation, training, validation/calibration, clean results and slides.\\
+ZHANG Yuyang & Joint ResNet-50 work and presentation slides with ZHANG Sijie.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!ht]
+\centering
+\caption{Planned 2026 schedule and milestones. November 15 was an internal target.}
+\label{tab:timeline}
+\footnotesize
+\begin{tabular}{@{}p{0.27\linewidth}p{0.67\linewidth}@{}}
+\toprule
+Dates & Planned milestone\\
+\midrule
+Oct. 19--25 & Review literature and data; audit sources; freeze splits; run pilot pipelines.\\
+Oct. 26--Nov. 1 & Train baselines and augmentation variants; select and calibrate on validation.\\
+Nov. 2--8 & Complete CLIP seeds and transfer/perturbation tests; analyze results.\\
+Nov. 9--15 & Assemble report, code package and demo; prepare presentation.\\
+\bottomrule
+\end{tabular}
+\end{table}
