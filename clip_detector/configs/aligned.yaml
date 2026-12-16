@@ -1,0 +1,43 @@
+# C2：与 C0 唯一的区别是格式对齐：训练集中的生成图按真实训练图的 JPEG 质量与子采样分布压缩一次。
+# 真实图、验证集、测试集全部不变。用于检验"格式捷径"假设，见 docs/format_alignment.md。
+experiment: clip_align
+
+model:
+  name: openai/clip-vit-large-patch14
+  feature_dim: 768
+  freeze_encoder: true
+  normalize_features: false
+
+paths:
+  data_root: data
+  manifest_dir: manifests
+  cache_dir: cache/clip
+  checkpoint_dir: checkpoints
+  output_dir: outputs
+
+augmentation:
+  enabled: false
+  hflip: 0.5
+
+format_alignment:
+  enabled: true
+  # 由 scripts/estimate_jpeg_quality.py 生成；可用 --quality_file 覆盖。支持环境变量。
+  quality_file: ${RESULTS}/format_alignment/real_jpeg_quality.json
+
+features:
+  views_per_image: 4
+  view_seed: 0
+  batch_size: 64
+  num_workers: auto
+
+training:
+  loss: binary_cross_entropy_with_logits
+  seeds: [0, 1, 2]
+  learning_rates: [0.001, 0.0003, 0.0001]
+  weight_decays: [0.0, 0.0001, 0.01]
+  epochs: 400
+  patience: 20
+  batch_size: 512
+
+evaluation:
+  perturbations: [clean, jpeg90, jpeg70, jpeg50, down0.5, down0.25, blur0.5, blur1.0]
